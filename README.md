@@ -26,18 +26,22 @@ Os dados iniciais vêm de um projeto separado de scraping, o **ETL Vagas Tech**,
 - [Docker Compose](https://docs.docker.com/compose/) — sobe o banco de dados
 - [Streamlit](https://streamlit.io/) — interface web
 - [python-dotenv](https://pypi.org/project/python-dotenv/) — variáveis de ambiente
+- [pytest](https://docs.pytest.org/) — testes automatizados da API
 
 ## Estrutura do projeto
 
 ```
-crud-api-fastapi/
-├── app/
+crud-api-data-app/
+├── APP/
 │   ├── main.py              # cria a aplicação FastAPI e inclui as rotas
 │   ├── database.py          # engine, SessionLocal, Base, get_db()
 │   ├── models.py            # model SQLAlchemy (Vaga)
 │   ├── schemas.py           # schemas Pydantic (VagaBase, Vaga)
 │   └── routers/
 │       └── vagas.py         # rotas de /vagas (GET, POST, PUT, DELETE)
+├── tests/
+│   ├── conftest.py          # banco SQLite de teste e cliente da API
+│   └── test_vagas.py        # testes de listar, criar, atualizar e excluir
 ├── data/
 │   └── vagas_limpas.csv     # dado real, gerado pelo scraper ETL Vagas Tech (versionado - já vem pronto pra importar)
 ├── streamlit_app.py         # interface web
@@ -55,8 +59,8 @@ crud-api-fastapi/
 
 ### 1. Clonar e instalar dependências
 ```bash
-git clone <url-do-repositorio>
-cd crud-api-fastapi
+git clone https://github.com/SamuelzinPires/crud-api-data-app.git
+cd crud-api-data-app
 python -m venv venv
 venv\Scripts\activate        # Windows
 pip install -r requirements.txt
@@ -79,7 +83,7 @@ docker compose up -d
 
 ### 4. Rodar a API
 ```bash
-fastapi dev app/main.py
+fastapi dev APP/main.py
 ```
 A tabela `vagas` é criada automaticamente na primeira subida. A API fica em `http://127.0.0.1:8000`, com documentação interativa em `http://127.0.0.1:8000/docs`.
 
@@ -95,6 +99,12 @@ Em outro terminal (API e Docker já ativos):
 ```bash
 streamlit run streamlit_app.py
 ```
+
+### 7. (Opcional) Rodar os testes
+```bash
+pytest
+```
+Os 4 testes (listar, criar, atualizar e excluir vagas) usam um banco SQLite de teste, separado do PostgreSQL, então não precisam do Docker.
 
 ## Endpoints da API
 
@@ -113,8 +123,6 @@ streamlit run streamlit_app.py
 Fora do escopo desta primeira versão, documentado aqui como próximos passos:
 - Campo `status` de candidatura (acompanhamento pessoal: "quero aplicar", "aplicado", "entrevista"...)
 - Streamlit em 2 abas: vagas disponíveis → selecionar → vira candidatura acompanhada
-- Formulário de edição pré-carregar os dados atuais da vaga (hoje é preciso redigitar todos os campos pra editar um só)
-- Testes automatizados (`pytest` + `TestClient`)
 
 ## Autor
 
